@@ -152,18 +152,34 @@ public class PieceClassifier {
         return grid;
     }
 
-    public synchronized void commitConfirmed(char[][] grid, Bitmap bmp, BoardDetector.Board board) {
-        if (!trained || grid == null) return;
-        SquareSampler.Sample[] samples = sampleAll(bmp, board);
-        if (samples == null) return;
-        previousFrame = samples;
-        if (previousLabels == null) previousLabels = new char[64];
-        for (int r = 0; r < 8; r++) {
-            for (int f = 0; f < 8; f++) {
-                previousLabels[r * 8 + f] = grid[r][f] == 0 ? '.' : grid[r][f];
-            }
+    
+public synchronized void commitConfirmed(char[][] grid, Bitmap bmp, BoardDetector.Board board) {
+    if (!trained || grid == null) return;
+
+    SquareSampler.Sample[] samples = sampleAll(bmp, board);
+    if (samples == null) return;
+
+    previousFrame = samples;
+    if (previousLabels == null) previousLabels = new char[64];
+
+    // Обновляем шаблоны по подтверждённой позиции.
+    // Это позволяет распознаванию адаптироваться к новым положениям фигур.
+    char[] confirmedLabels = new char[64];
+
+    for (int r = 0; r < 8; r++) {
+        for (int f = 0; f < 8; f++) {
+            int idx = r * 8 + f;
+            char piece = grid[r][f] == 0 ? '.' : grid[r][f];
+
+            previousLabels[idx] = piece;
+            confirmedLabels[idx] = piece;
         }
     }
+
+    templates = samples.clone();
+    labels = confirmedLabels;
+}
+
 
     private SquareSampler.Sample[] sampleAll(Bitmap bmp, BoardDetector.Board board) {
         if (board.square < 8) return null;
