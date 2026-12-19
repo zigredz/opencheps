@@ -547,7 +547,7 @@ if (m.kind == MoveAnalyzer.Kind.UNKNOWN || m.mover == null) {
         screenH = dm.heightPixels;
 
         float maxEdge = Math.max(screenW, screenH);
-        float scale = Math.min(1f, 800f / maxEdge);
+        float scale = Math.min(1f, 1280f / maxEdge);
         captureW = Math.round(screenW * scale);
         captureH = Math.round(screenH * scale);
         density  = dm.densityDpi;
