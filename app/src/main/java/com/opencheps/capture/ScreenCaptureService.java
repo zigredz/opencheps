@@ -320,25 +320,19 @@ public class ScreenCaptureService extends Service {
             Log.i(TAG, "Move attempt: kind=" + m.kind + " mover=" + m.mover
                     + " changes=" + m.changeCount);
 
-            if (m.kind == MoveAnalyzer.Kind.UNKNOWN || m.mover == null) {
-                if (candidateRepeats >= 5) {
-                    char[][] forced = forceValidGrid(grid);
-                    if (forced != null) {
-                        confirmedGrid = forced;
-                        classifier.commitConfirmed(confirmedGrid, bmp, board);
-                        observedStm = userSide;
-                        candidateGrid = null;
-                        candidateRepeats = 0;
-                        panelStatus("Forced re-sync");
-                        if (observedStm == userSide) queryEngineAndRender(board, bmp);
-                    } else {
-                        panelStatus("Position unclear · " + m.changeCount + " changed");
-                    }
-                } else {
-                    panelStatus("Unclear change · " + m.changeCount + " sq");
-                }
-                return;
-            }
+            
+if (m.kind == MoveAnalyzer.Kind.UNKNOWN || m.mover == null) {
+    candidateGrid = null;
+    candidateRepeats = 0;
+
+    OverlayService.clearArrowsOnly();
+    currentArrows.clear();
+    lastDisplayedArrowFen = "";
+
+    panelStatus("Position unclear · waiting for accurate recognition");
+    return;
+}
+
 
             FenBuilder.Validation v = FenBuilder.validate(
                     classifier.bootstrapSide() == Side.BLACK ? FenBuilder.flip(grid) : grid);
