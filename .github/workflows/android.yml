@@ -28,6 +28,14 @@ jobs:
         with:
           packages: platform-tools
 
+      - name: Download ChessTal neural model
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets/models
+          curl -fL \           https://huggingface.co/tuliovianna/chess-diagram-to-fen/resolve/main/modelo_cnn.onnx \
+            -o app/src/main/assets/models/chess_piece_classifier.onnx
+          test $(stat -c%s app/src/main/assets/models/chess_piece_classifier.onnx) -gt 1000000
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
